@@ -160,6 +160,11 @@ list view; available over the API.
 **Matching:** the most specific domain wins, as in the Lambda's `_identify_provider` (a mapping
 for `noc.example.net` beats one for `example.net`).
 
+**Provider configuration lives in NetBox data only** (decided): no provider id, parser name or
+sender domain is hard-coded in the plugin or read from its settings. A caller's `?provider=`
+(D3.3) is likewise the caller's configuration, for FastSMTP the recipient's webhook URL
+(`.../inbound-notices/fastsmtp/?provider=12`).
+
 The Lambda's `DEFAULT_PROVIDER_MAP` is not migrated in as data: it names parsers, not NetBox
 providers, so there is nothing to attach it to. The docs carry it as a starting table.
 
