@@ -105,7 +105,10 @@ Both take an optional `?provider=<id>` (D3.3).
 
 ### D2.1 The FastSMTP payload: what is read (my call on the subset)
 
-The plugin accepts FastSMTP's webhook payload as documented for **FastSMTP 0.9** and reads only:
+The plugin accepts FastSMTP's webhook payload from **FastSMTP 0.x** (decided), as documented in
+its `docs/webhooks.md`, and reads only fields every 0.x release sends. Before 0.9 a forwarded
+message's own parts were hoisted into the top-level `attachments`; the parser still sees them as
+parts, so those payloads parse too. It reads only:
 
 | Field | Used for |
 |---|---|
@@ -391,7 +394,6 @@ then reduces the handler to the forwarder and deletes the copy of the rules.
 
 ## Open questions
 
-1. (open) **Retention default.** 90 days of payload, then cleared. Default: 90.
-2. (open) **The FastSMTP version pinned in the docs.** Default: 0.9, the current release, whose
-   payload layout (decoded header fields, forwarded messages as one `message/rfc822` entry) this
-   spec reads.
+1. (open) **Retention default** (D9). The stored body of each message (FastSMTP JSON with inline
+   attachments, or the raw bytes) is kept so "Process again" can re-parse it, then cleared; the
+   record, its outcome and its notifications stay. Default: 90 days.
