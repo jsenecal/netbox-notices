@@ -266,7 +266,14 @@ moved into the job:
 3. Impacts are created or updated per parsed circuit (matched by CID, case-insensitively, within
    the provider), and left alone when the maintenance is `COMPLETED` or `CANCELLED`, whose impacts
    the model refuses to change.
-4. An `EventNotification` is attached to each maintenance once per message (keyed on the
+4. **Older notices never undo newer ones** (my call). The parser gives each maintenance a
+   `sequence` and a `stamp` (the iCal `SEQUENCE` and `DTSTAMP`). The link between an inbound
+   notice and a maintenance records both (a through model on `maintenances`). A notice whose
+   `(sequence, stamp)` is older than the newest already applied to that maintenance is recorded,
+   linked and attached (rule 5), but its status, window and impacts are **not** applied, and
+   `status_detail` says so. This replaces the Lambda's documented limitation ("a retried older
+   notice can overwrite the status a newer one set"), and covers a reprocessed old notice too.
+5. An `EventNotification` is attached to each maintenance once per message (keyed on the
    `inbound_notice` FK now, not on subject and received time), with `email_body` as the readable
    text (plain, else HTML, else the first text part, else `(no text body)`), `subject` cut to 100,
    and `inbound_notice` set. `email` stays empty for both sources (my call): `EventNotification`
@@ -333,7 +340,7 @@ when the library is present.
 - A reverse proxy's body limit (nginx `client_max_body_size`) must be at least
   `inbound_max_bytes`; the docs say so.
 
-## D9. Retention (my call)
+## D9. Retention (decided 2026-12-02: configurable, default 90 days)
 
 A plugin setting, `inbound_payload_retention_days` (default 90; 0 keeps forever). A daily system
 job clears the stored payload of terminal records older than that; the record, its outcome and the
@@ -375,7 +382,7 @@ then reduces the handler to the forwarder and deletes the copy of the rules.
 - Tests prove that a job's writes reach the changelog and fire an event rule (D4.2).
 - Tests run real notices through the parser, as `integrations/aws-ses/tests/test_inbound.py` does
   (the BCOP iCal samples), for both inputs: each status, duplicate submission, `?provider=`, a
-  `?provider=` fallback, a payload of nulls, a forwarded notice, a skipped S3 attachment, the terminal-status impact rule, `NO-CHANGE`,
+  `?provider=` fallback, a payload of nulls, a forwarded notice, a skipped S3 attachment, the terminal-status impact rule, an older notice after a newer one (and reprocessed), `NO-CHANGE`,
   reprocess, retention, the 503 without the extra, the 413.
 
 ## Left to the builder
@@ -394,6 +401,4 @@ then reduces the handler to the forwarder and deletes the copy of the rules.
 
 ## Open questions
 
-1. (open) **Retention default** (D9). The stored body of each message (FastSMTP JSON with inline
-   attachments, or the raw bytes) is kept so "Process again" can re-parse it, then cleared; the
-   record, its outcome and its notifications stay. Default: 90 days.
+None open. Retention is configurable, default 90 days (D9, decided 2026-12-02).
