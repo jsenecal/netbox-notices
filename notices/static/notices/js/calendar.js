@@ -9,7 +9,7 @@
 // API and iCal URLs it filters.
 const HIDE_PARAM = 'duration_max';
 const ICAL_PATH = '/plugins/notices/ical/maintenances.ics';
-const maintenanceUrl = id => `/plugins/notices/maintenance/${id}/`;
+const maintenanceUrl = id => `/plugins/notices/maintenances/${id}/`;
 
 // The hide threshold currently applied to the calendar fetch and the iCal links,
 // or null when the switch is off. Kept in the page URL so a filtered view can be
