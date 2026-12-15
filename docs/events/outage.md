@@ -47,14 +47,14 @@ You may move backward (for example, `MONITORING -> INVESTIGATING` if the fix did
 
 When the provider issues a new ETR:
 
-1. `PATCH /api/plugins/notices/outage/<id>/` with `{"estimated_time_to_repair": "2026-04-27T15:00:00Z"}`
+1. `PATCH /api/plugins/notices/outages/<id>/` with `{"estimated_time_to_repair": "2026-04-27T15:00:00Z"}`
 2. The post-save changelog entry records the old and new value.
 3. The detail timeline highlights the change with a status-coloured icon.
 
 To clear the ETR, send `null`:
 
 ```http
-PATCH /api/plugins/notices/outage/42/
+PATCH /api/plugins/notices/outages/42/
 Content-Type: application/json
 
 {"estimated_time_to_repair": null}
@@ -74,7 +74,7 @@ Impacts on `RESOLVED` outages are frozen by `Impact.clean()` (alongside `COMPLET
 Because `end` is nullable, you can create an outage immediately when it's reported:
 
 ```json
-POST /api/plugins/notices/outage/
+POST /api/plugins/notices/outages/
 {
   "name": "OUT-2026-042",
   "summary": "Fiber cut on Main Street",
@@ -100,12 +100,12 @@ The Outage detail page renders the same panel layout as Maintenance:
 ## REST API
 
 ```
-GET    /api/plugins/notices/outage/
-POST   /api/plugins/notices/outage/
-GET    /api/plugins/notices/outage/{id}/
-PATCH  /api/plugins/notices/outage/{id}/
-PUT    /api/plugins/notices/outage/{id}/
-DELETE /api/plugins/notices/outage/{id}/
+GET    /api/plugins/notices/outages/
+POST   /api/plugins/notices/outages/
+GET    /api/plugins/notices/outages/{id}/
+PATCH  /api/plugins/notices/outages/{id}/
+PUT    /api/plugins/notices/outages/{id}/
+DELETE /api/plugins/notices/outages/{id}/
 ```
 
 Filterable fields (via `OutageFilterSet`): `id`, `name`, `summary`, `status`, `provider_id`, `start`, `end`, `reported_at`, `estimated_time_to_repair`, `original_timezone`, `internal_ticket`, `acknowledged`, plus the same `site_id` / `region_id` / `site_group_id` / `location_id` site-scoping filters as Maintenance.
@@ -113,7 +113,7 @@ Filterable fields (via `OutageFilterSet`): `id`, `name`, `summary`, `status`, `p
 ## Example: creating an outage
 
 ```http
-POST /api/plugins/notices/outage/
+POST /api/plugins/notices/outages/
 Authorization: Token YOUR_API_TOKEN
 Content-Type: application/json
 
@@ -130,7 +130,7 @@ Content-Type: application/json
 Then attach an impact (see [Impact Tracking](impact.md) for content-type IDs):
 
 ```http
-POST /api/plugins/notices/impact/
+POST /api/plugins/notices/impacts/
 Authorization: Token YOUR_API_TOKEN
 Content-Type: application/json
 
@@ -146,7 +146,7 @@ Content-Type: application/json
 Resolve the outage:
 
 ```http
-PATCH /api/plugins/notices/outage/42/
+PATCH /api/plugins/notices/outages/42/
 {
   "status": "RESOLVED",
   "end": "2026-04-27T17:42:00Z"

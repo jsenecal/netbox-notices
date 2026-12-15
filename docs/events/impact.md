@@ -82,12 +82,12 @@ The same trick is used for `EventNotification.to_objectchange()`.
 ## REST API
 
 ```
-GET    /api/plugins/notices/impact/
-POST   /api/plugins/notices/impact/
-GET    /api/plugins/notices/impact/{id}/
-PATCH  /api/plugins/notices/impact/{id}/
-PUT    /api/plugins/notices/impact/{id}/
-DELETE /api/plugins/notices/impact/{id}/
+GET    /api/plugins/notices/impacts/
+POST   /api/plugins/notices/impacts/
+GET    /api/plugins/notices/impacts/{id}/
+PATCH  /api/plugins/notices/impacts/{id}/
+PUT    /api/plugins/notices/impacts/{id}/
+DELETE /api/plugins/notices/impacts/{id}/
 ```
 
 ### Creating an Impact
@@ -107,7 +107,7 @@ maintenance_ct = response.json()["results"][0]["id"]
 Then create the Impact:
 
 ```http
-POST /api/plugins/notices/impact/
+POST /api/plugins/notices/impacts/
 Authorization: Token YOUR_API_TOKEN
 Content-Type: application/json
 
@@ -125,7 +125,7 @@ The response includes nested representations for both `event` and `target`:
 ```json
 {
   "id": 88,
-  "url": "https://.../api/plugins/notices/impact/88/",
+  "url": "https://.../api/plugins/notices/impacts/88/",
   "event": { "id": 17, "name": "MAINT-2026-001", "status": "CONFIRMED", ... },
   "target": { "id": 412, "cid": "ZAYO/CKT/12345", ... },
   "impact": "OUTAGE",

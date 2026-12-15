@@ -8,6 +8,33 @@ Releases prior to v1.1.x use the legacy `## VERSION (DATE)` heading style.
 
 ## [Unreleased]
 
+### Changed
+
+- REST API endpoints are now the plural, hyphenated model name, as in NetBox core and as the newer endpoints here already were. URL names (`plugins-api:notices-api:<model>-list`, `-detail`) are unchanged, and the `url` field in API responses points at the new paths.
+
+    | Before | Now |
+    | --- | --- |
+    | `/api/plugins/notices/maintenance/` | `/api/plugins/notices/maintenances/` |
+    | `/api/plugins/notices/outage/` | `/api/plugins/notices/outages/` |
+    | `/api/plugins/notices/impact/` | `/api/plugins/notices/impacts/` |
+    | `/api/plugins/notices/eventnotification/` | `/api/plugins/notices/event-notifications/` |
+
+- UI paths follow the same rule, so a model has the same path segment in the UI and in the REST API. URL names (`plugins:notices:maintenance_list`, ...) are unchanged.
+
+    | Before | Now |
+    | --- | --- |
+    | `/plugins/notices/maintenance/` | `/plugins/notices/maintenances/` |
+    | `/plugins/notices/impact/` | `/plugins/notices/impacts/` |
+    | `/plugins/notices/notifications/`, `/plugins/notices/notification/<id>/` | `/plugins/notices/event-notifications/` |
+    | `/plugins/notices/template-scope/` | `/plugins/notices/template-scopes/` |
+
+- AWS SES integration, inbound function: calls the new REST API paths.
+
+### Deprecated
+
+- The four REST API paths in the "Before" column above still work as aliases and will be removed in 2.0. Update API clients to the plural paths.
+- The UI paths in the "Before" column above redirect to their replacements, query string included, and will be removed in 2.0. Update bookmarks and links.
+
 ### Fixed
 
 - AWS SES integration, inbound function: parsed emails now reach NetBox 4.x. It looked up content types at `/api/extras/content-types/`, which NetBox 4.0 moved to `/api/core/object-types/`, so every email failed after its maintenance was created and before any impact or notification was stored.

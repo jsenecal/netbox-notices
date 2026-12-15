@@ -9,7 +9,7 @@
 // API and iCal URLs it filters.
 const HIDE_PARAM = 'duration_max';
 const ICAL_PATH = '/plugins/notices/ical/maintenances.ics';
-const maintenanceUrl = id => `/plugins/notices/maintenance/${id}/`;
+const maintenanceUrl = id => `/plugins/notices/maintenances/${id}/`;
 
 // The hide threshold currently applied to the calendar fetch and the iCal links,
 // or null when the switch is off. Kept in the page URL so a filtered view can be
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Fetch events from NetBox API
-            fetch(`/api/plugins/notices/maintenance/?${params}`)
+            fetch(`/api/plugins/notices/maintenances/?${params}`)
                 .then(response => response.json())
                 .then(data => {
                     // Transform NetBox API response to FullCalendar event format

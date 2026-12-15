@@ -78,7 +78,7 @@ curl -H "Authorization: Token YOUR_API_TOKEN" \
   https://netbox.example.com/api/plugins/notices/
 ```
 
-You should see the available endpoints (`maintenance/`, `outage/`, `impact/`, `eventnotification/`, `notification-templates/`, `prepared-notifications/`, `sent-notifications/`).
+You should see the available endpoints (`maintenances/`, `outages/`, `impacts/`, `event-notifications/`, `notification-templates/`, `prepared-notifications/`, `sent-notifications/`).
 
 ## Upgrading
 

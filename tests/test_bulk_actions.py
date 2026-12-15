@@ -506,7 +506,7 @@ def test_list_page_renders_no_none_urls(
     sent_notification,
 ):
     """The reported symptom, asserted against the rendered page: a missing URL reaches the
-    browser as the literal string "None" (e.g. /plugins/notices/maintenance/None).
+    browser as the literal string "None" (e.g. /plugins/notices/maintenances/None).
 
     Every list must have at least one row -- `ActionsColumn` reverses each row's action URLs
     eagerly, so an empty table renders fine while a populated one raises NoReverseMatch.

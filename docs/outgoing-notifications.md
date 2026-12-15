@@ -66,8 +66,8 @@ Drafts then appear on the event's timeline and in the prepared notifications lis
 ### From the API
 
 ```
-POST /api/plugins/notices/maintenance/{id}/generate-notifications/
-POST /api/plugins/notices/outage/{id}/generate-notifications/
+POST /api/plugins/notices/maintenances/{id}/generate-notifications/
+POST /api/plugins/notices/outages/{id}/generate-notifications/
 ```
 
 The body is optional. `templates` is a list of notification kind IDs; an empty or absent list means every applicable kind. Duplicates are ignored, and an ID that is not a kind for this event is rejected with `400`. `dry_run` (default `false`) returns the plan without writing anything.
@@ -77,7 +77,7 @@ curl -X POST \
   -H "Authorization: Token $API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"dry_run": true}' \
-  https://netbox.example.com/api/plugins/notices/maintenance/42/generate-notifications/
+  https://netbox.example.com/api/plugins/notices/maintenances/42/generate-notifications/
 ```
 
 ```json
