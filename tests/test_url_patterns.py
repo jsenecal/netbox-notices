@@ -12,7 +12,7 @@ Behaviour assertions, not source-text checks: `urls.py` can be rewritten in any 
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
-from django.test import Client
+from django.test import Client, RequestFactory
 from django.urls import NoReverseMatch, resolve, reverse
 
 from notices.choices import PreparedNotificationStatusChoices
@@ -293,7 +293,12 @@ MOVED_UI_PATHS = [
 
 @pytest.mark.parametrize("old,new", MOVED_UI_PATHS, ids=_ids(MOVED_UI_PATHS))
 def test_pre_1_5_ui_path_redirects_to_its_plural_replacement(old, new):
-    """Bookmarks to the old paths keep working until 2.0, query string included."""
-    response = Client().get(f"{old}?status=CONFIRMED&return_url=/x/")
+    """Bookmarks to the old paths keep working until 2.0, query string included.
+
+    Calls the view directly: on NetBox 4.5 every request through the middleware stack reads the
+    config from the database, which a test without the `django_db` mark may not touch.
+    """
+    match = resolve(old)
+    response = match.func(RequestFactory().get(f"{old}?status=CONFIRMED&return_url=/x/"), **match.kwargs)
     assert response.status_code == 302
     assert response["Location"] == f"{new}?status=CONFIRMED&return_url=/x/"
