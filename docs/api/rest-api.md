@@ -13,7 +13,7 @@ The REST API is the primary interface. External parsers write events through it,
 Every request needs a NetBox API token:
 
 ```http
-GET /api/plugins/notices/maintenance/
+GET /api/plugins/notices/maintenances/
 Authorization: Token 0123456789abcdef0123456789abcdef01234567
 ```
 
@@ -23,10 +23,10 @@ The browsable API is available at the same URLs in a logged-in browser session, 
 
 | Endpoint | Model | Methods |
 |---|---|---|
-| `maintenance/` | `Maintenance` | GET, POST, PUT, PATCH, DELETE |
+| `maintenances/` | `Maintenance` | GET, POST, PUT, PATCH, DELETE |
 | `outages/` | `Outage` | GET, POST, PUT, PATCH, DELETE |
-| `impact/` | `Impact` | GET, POST, PUT, PATCH, DELETE |
-| `eventnotification/` | `EventNotification` | GET, POST, PUT, PATCH, DELETE |
+| `impacts/` | `Impact` | GET, POST, PUT, PATCH, DELETE |
+| `event-notifications/` | `EventNotification` | GET, POST, PUT, PATCH, DELETE |
 | `notification-templates/` | `NotificationTemplate` | GET, POST, PUT, PATCH, DELETE |
 | `prepared-notifications/` | `PreparedNotification` | GET, POST, PUT, PATCH, DELETE |
 | `sent-notifications/` | `SentNotification` | GET only |
@@ -36,11 +36,11 @@ Note the inconsistency in naming: the event endpoints are singular (`maintenance
 ## Maintenance
 
 ```
-GET    /api/plugins/notices/maintenance/
-POST   /api/plugins/notices/maintenance/
-GET    /api/plugins/notices/maintenance/{id}/
-PATCH  /api/plugins/notices/maintenance/{id}/
-DELETE /api/plugins/notices/maintenance/{id}/
+GET    /api/plugins/notices/maintenances/
+POST   /api/plugins/notices/maintenances/
+GET    /api/plugins/notices/maintenances/{id}/
+PATCH  /api/plugins/notices/maintenances/{id}/
+DELETE /api/plugins/notices/maintenances/{id}/
 ```
 
 ### Fields
@@ -91,7 +91,7 @@ The four site filters traverse the cached `Impact.sites` and `Impact.locations` 
 ### Example
 
 ```http
-POST /api/plugins/notices/maintenance/
+POST /api/plugins/notices/maintenances/
 Authorization: Token YOUR_API_TOKEN
 Content-Type: application/json
 
@@ -126,11 +126,11 @@ See [Outage Events](../events/outage.md) for worked examples.
 ## Impact
 
 ```
-GET    /api/plugins/notices/impact/
-POST   /api/plugins/notices/impact/
-GET    /api/plugins/notices/impact/{id}/
-PATCH  /api/plugins/notices/impact/{id}/
-DELETE /api/plugins/notices/impact/{id}/
+GET    /api/plugins/notices/impacts/
+POST   /api/plugins/notices/impacts/
+GET    /api/plugins/notices/impacts/{id}/
+PATCH  /api/plugins/notices/impacts/{id}/
+DELETE /api/plugins/notices/impacts/{id}/
 ```
 
 Both ends of an `Impact` are generic foreign keys, so writes take a content type and an object ID for each.
@@ -155,7 +155,7 @@ GET /api/core/object-types/?app_label=dcim&model=device
 Filters accept the dotted form instead, which is easier to use by hand. `event_content_type` and `target_content_type` are `ContentTypeFilter` fields, so this works:
 
 ```http
-GET /api/plugins/notices/impact/?event_content_type=notices.maintenance&event_object_id=42
+GET /api/plugins/notices/impacts/?event_content_type=notices.maintenance&event_object_id=42
 ```
 
 Use it when you need the full `Impact` representation or impact filters; the `impacts` list on the event response carries only the nested form.
@@ -173,10 +173,10 @@ A `unique_together` constraint on the four generic FK columns prevents the same 
 ## Event notifications
 
 ```
-GET    /api/plugins/notices/eventnotification/
-POST   /api/plugins/notices/eventnotification/
-GET    /api/plugins/notices/eventnotification/{id}/
-DELETE /api/plugins/notices/eventnotification/{id}/
+GET    /api/plugins/notices/event-notifications/
+POST   /api/plugins/notices/event-notifications/
+GET    /api/plugins/notices/event-notifications/{id}/
+DELETE /api/plugins/notices/event-notifications/{id}/
 ```
 
 Stores the provider email that produced an event. This is the endpoint a parser posts to after creating the event itself.
@@ -291,7 +291,7 @@ The read-only `tenant` and `impact` fields name the recipient group a generated 
 ### Generate notifications
 
 ```
-POST /api/plugins/notices/maintenance/{id}/generate-notifications/
+POST /api/plugins/notices/maintenances/{id}/generate-notifications/
 POST /api/plugins/notices/outages/{id}/generate-notifications/
 ```
 
@@ -301,12 +301,12 @@ Creates, updates and deletes draft notifications for the event. Body fields, bot
 # Preview
 curl -X POST -H "Authorization: Token $API_TOKEN" -H "Content-Type: application/json" \
   -d '{"dry_run": true}' \
-  https://netbox.example.com/api/plugins/notices/maintenance/42/generate-notifications/
+  https://netbox.example.com/api/plugins/notices/maintenances/42/generate-notifications/
 
 # Apply, for kinds 3 and 5 only
 curl -X POST -H "Authorization: Token $API_TOKEN" -H "Content-Type: application/json" \
   -d '{"templates": [3, 5]}' \
-  https://netbox.example.com/api/plugins/notices/maintenance/42/generate-notifications/
+  https://netbox.example.com/api/plugins/notices/maintenances/42/generate-notifications/
 ```
 
 The response has a `summary` string, `counts` per action and one entry per recipient group in `items`:

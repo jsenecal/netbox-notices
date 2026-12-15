@@ -130,7 +130,7 @@ Content-Type: application/json
 Then attach an impact (see [Impact Tracking](impact.md) for content-type IDs):
 
 ```http
-POST /api/plugins/notices/impact/
+POST /api/plugins/notices/impacts/
 Authorization: Token YOUR_API_TOKEN
 Content-Type: application/json
 

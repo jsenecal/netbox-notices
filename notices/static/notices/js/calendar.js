@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Fetch events from NetBox API
-            fetch(`/api/plugins/notices/maintenance/?${params}`)
+            fetch(`/api/plugins/notices/maintenances/?${params}`)
                 .then(response => response.json())
                 .then(data => {
                     // Transform NetBox API response to FullCalendar event format

@@ -267,11 +267,11 @@ See [Calendar and iCal Feed](docs/events/calendar-and-ical.md) for caching and a
 **Maintenance Events:**
 
 ```text
-GET    /api/plugins/notices/maintenance/
-POST   /api/plugins/notices/maintenance/
-GET    /api/plugins/notices/maintenance/{id}/
-PATCH  /api/plugins/notices/maintenance/{id}/
-DELETE /api/plugins/notices/maintenance/{id}/
+GET    /api/plugins/notices/maintenances/
+POST   /api/plugins/notices/maintenances/
+GET    /api/plugins/notices/maintenances/{id}/
+PATCH  /api/plugins/notices/maintenances/{id}/
+DELETE /api/plugins/notices/maintenances/{id}/
 ```
 
 **Outage Events:**
@@ -287,20 +287,20 @@ DELETE /api/plugins/notices/outages/{id}/
 **Impact Tracking:**
 
 ```text
-GET    /api/plugins/notices/impact/
-POST   /api/plugins/notices/impact/
-GET    /api/plugins/notices/impact/{id}/
-PATCH  /api/plugins/notices/impact/{id}/
-DELETE /api/plugins/notices/impact/{id}/
+GET    /api/plugins/notices/impacts/
+POST   /api/plugins/notices/impacts/
+GET    /api/plugins/notices/impacts/{id}/
+PATCH  /api/plugins/notices/impacts/{id}/
+DELETE /api/plugins/notices/impacts/{id}/
 ```
 
 **Event Notifications (Received):**
 
 ```text
-GET    /api/plugins/notices/eventnotification/
-POST   /api/plugins/notices/eventnotification/
-GET    /api/plugins/notices/eventnotification/{id}/
-DELETE /api/plugins/notices/eventnotification/{id}/
+GET    /api/plugins/notices/event-notifications/
+POST   /api/plugins/notices/event-notifications/
+GET    /api/plugins/notices/event-notifications/{id}/
+DELETE /api/plugins/notices/event-notifications/{id}/
 ```
 
 **Notification Templates:**
@@ -347,7 +347,7 @@ POST /api/plugins/notices/outages/
 ### Example: Creating Impact for a Circuit
 
 ```json
-POST /api/plugins/notices/impact/
+POST /api/plugins/notices/impacts/
 {
     "maintenance": 1,
     "content_type": "circuits.circuit",
@@ -359,7 +359,7 @@ POST /api/plugins/notices/impact/
 ### Example: Creating Impact for a Device
 
 ```json
-POST /api/plugins/notices/impact/
+POST /api/plugins/notices/impacts/
 {
     "outage": 1,
     "content_type": "dcim.device",

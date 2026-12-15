@@ -10,11 +10,20 @@ Releases prior to v1.1.x use the legacy `## VERSION (DATE)` heading style.
 
 ### Changed
 
-- The Outage REST API endpoint is now `/api/plugins/notices/outages/`, matching the UI path (`/plugins/notices/outages/`) and NetBox's plural endpoint naming. URL names (`plugins-api:notices-api:outage-list`, `-detail`) are unchanged, and the `url` field in API responses now points at the new path.
+- REST API endpoints are now the plural, hyphenated model name, as in NetBox core and as the newer endpoints here already were. URL names (`plugins-api:notices-api:<model>-list`, `-detail`) are unchanged, and the `url` field in API responses points at the new paths.
+
+    | Before | Now |
+    | --- | --- |
+    | `/api/plugins/notices/maintenance/` | `/api/plugins/notices/maintenances/` |
+    | `/api/plugins/notices/outage/` | `/api/plugins/notices/outages/` |
+    | `/api/plugins/notices/impact/` | `/api/plugins/notices/impacts/` |
+    | `/api/plugins/notices/eventnotification/` | `/api/plugins/notices/event-notifications/` |
+
+- AWS SES integration, inbound function: calls the new REST API paths.
 
 ### Deprecated
 
-- `/api/plugins/notices/outage/` (singular) still works as an alias of `/api/plugins/notices/outages/` and will be removed in 2.0. Update API clients to the plural path.
+- The four REST API paths in the "Before" column above still work as aliases and will be removed in 2.0. Update API clients to the plural paths.
 
 ### Fixed
 

@@ -15,7 +15,6 @@ from django.contrib.contenttypes.models import ContentType
 from django.test import Client
 from django.urls import NoReverseMatch, resolve, reverse
 
-from notices.api.views import OutageViewSet
 from notices.choices import PreparedNotificationStatusChoices
 from notices.models import NotificationTemplate, PreparedNotification, SentNotification
 
@@ -246,14 +245,34 @@ def test_impact_has_no_feature_tabs(name):
         reverse(f"plugins:notices:{name}", args=[1])
 
 
-def test_outage_api_path_is_plural_like_the_ui():
-    """The REST endpoint uses the same plural segment as the UI list (`/plugins/notices/outages/`)."""
-    assert reverse("plugins-api:notices-api:outage-list") == "/api/plugins/notices/outages/"
-    assert reverse("plugins-api:notices-api:outage-detail", args=[1]) == "/api/plugins/notices/outages/1/"
+# (basename, plural path segment, deprecated pre-1.5 segment or None)
+API_ENDPOINTS = [
+    ("maintenance", "maintenances", "maintenance"),
+    ("outage", "outages", "outage"),
+    ("impact", "impacts", "impact"),
+    ("eventnotification", "event-notifications", "eventnotification"),
+    ("notificationtemplate", "notification-templates", None),
+    ("preparednotification", "prepared-notifications", None),
+    ("sentnotification", "sent-notifications", None),
+]
 
 
-def test_singular_outage_api_path_still_resolves_to_the_same_viewset():
-    """`outage/` is a deprecated alias until 2.0, so existing API clients keep working."""
-    for path in ("/api/plugins/notices/outage/", "/api/plugins/notices/outage/1/"):
-        assert resolve(path).func.cls is OutageViewSet
-    assert reverse("plugins-api:notices-api:outage-deprecated-list") == "/api/plugins/notices/outage/"
+@pytest.mark.parametrize("basename,segment,_old", API_ENDPOINTS, ids=_ids(API_ENDPOINTS))
+def test_api_path_is_plural_and_hyphenated(basename, segment, _old):
+    """Every REST endpoint is the plural, hyphenated model name, as in NetBox core."""
+    assert reverse(f"plugins-api:notices-api:{basename}-list") == f"/api/plugins/notices/{segment}/"
+    assert reverse(f"plugins-api:notices-api:{basename}-detail", args=[1]) == f"/api/plugins/notices/{segment}/1/"
+
+
+DEPRECATED_API_ENDPOINTS = [case for case in API_ENDPOINTS if case[2]]
+
+
+@pytest.mark.parametrize("basename,segment,old", DEPRECATED_API_ENDPOINTS, ids=_ids(DEPRECATED_API_ENDPOINTS))
+def test_deprecated_api_path_serves_the_same_viewset(basename, segment, old):
+    """The pre-1.5 paths are aliases until 2.0, so existing API clients keep working."""
+    for suffix in ("", "1/"):
+        assert (
+            resolve(f"/api/plugins/notices/{old}/{suffix}").func.cls
+            is resolve(f"/api/plugins/notices/{segment}/{suffix}").func.cls
+        )
+    assert reverse(f"plugins-api:notices-api:{old}-deprecated-list") == f"/api/plugins/notices/{old}/"

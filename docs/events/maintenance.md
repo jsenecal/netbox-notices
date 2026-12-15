@@ -102,12 +102,12 @@ The Maintenance detail page (`MaintenanceView`) renders four panels:
 The Maintenance endpoints are documented in detail in the [REST API](../api/rest-api.md) reference. Quick reference:
 
 ```
-GET    /api/plugins/notices/maintenance/
-POST   /api/plugins/notices/maintenance/
-GET    /api/plugins/notices/maintenance/{id}/
-PATCH  /api/plugins/notices/maintenance/{id}/
-PUT    /api/plugins/notices/maintenance/{id}/
-DELETE /api/plugins/notices/maintenance/{id}/
+GET    /api/plugins/notices/maintenances/
+POST   /api/plugins/notices/maintenances/
+GET    /api/plugins/notices/maintenances/{id}/
+PATCH  /api/plugins/notices/maintenances/{id}/
+PUT    /api/plugins/notices/maintenances/{id}/
+DELETE /api/plugins/notices/maintenances/{id}/
 ```
 
 Filterable fields (via `MaintenanceFilterSet`):

@@ -17,7 +17,7 @@ def kind(make_template):
 
 
 def _url(event):
-    return f"/api/plugins/notices/maintenance/{event.pk}/generate-notifications/"
+    return f"/api/plugins/notices/maintenances/{event.pk}/generate-notifications/"
 
 
 @pytest.mark.django_db
