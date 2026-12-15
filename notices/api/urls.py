@@ -6,7 +6,7 @@ app_name = "notices"
 
 router = NetBoxRouter()
 router.register("maintenance", views.MaintenanceViewSet)
-router.register("outage", views.OutageViewSet)
+router.register("outages", views.OutageViewSet)
 router.register("impact", views.ImpactViewSet)
 router.register("eventnotification", views.EventNotificationViewSet)
 router.register("notification-templates", views.NotificationTemplateViewSet)

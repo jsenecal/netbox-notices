@@ -24,7 +24,7 @@ The browsable API is available at the same URLs in a logged-in browser session, 
 | Endpoint | Model | Methods |
 |---|---|---|
 | `maintenance/` | `Maintenance` | GET, POST, PUT, PATCH, DELETE |
-| `outage/` | `Outage` | GET, POST, PUT, PATCH, DELETE |
+| `outages/` | `Outage` | GET, POST, PUT, PATCH, DELETE |
 | `impact/` | `Impact` | GET, POST, PUT, PATCH, DELETE |
 | `eventnotification/` | `EventNotification` | GET, POST, PUT, PATCH, DELETE |
 | `notification-templates/` | `NotificationTemplate` | GET, POST, PUT, PATCH, DELETE |
@@ -110,11 +110,11 @@ Content-Type: application/json
 ## Outage
 
 ```
-GET    /api/plugins/notices/outage/
-POST   /api/plugins/notices/outage/
-GET    /api/plugins/notices/outage/{id}/
-PATCH  /api/plugins/notices/outage/{id}/
-DELETE /api/plugins/notices/outage/{id}/
+GET    /api/plugins/notices/outages/
+POST   /api/plugins/notices/outages/
+GET    /api/plugins/notices/outages/{id}/
+PATCH  /api/plugins/notices/outages/{id}/
+DELETE /api/plugins/notices/outages/{id}/
 ```
 
 Same shape as Maintenance, with `end` optional and three extra fields: `reported_at`, `estimated_time_to_repair`, and a status from the outage set. `end` becomes required once `status` is `RESOLVED`.
@@ -292,7 +292,7 @@ The read-only `tenant` and `impact` fields name the recipient group a generated 
 
 ```
 POST /api/plugins/notices/maintenance/{id}/generate-notifications/
-POST /api/plugins/notices/outage/{id}/generate-notifications/
+POST /api/plugins/notices/outages/{id}/generate-notifications/
 ```
 
 Creates, updates and deletes draft notifications for the event. Body fields, both optional: `templates` (list of notification kind IDs; empty or absent means all applicable kinds; IDs that are not kinds for the event are rejected with `400`) and `dry_run` (boolean, default `false`).

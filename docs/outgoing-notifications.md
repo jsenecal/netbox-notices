@@ -67,7 +67,7 @@ Drafts then appear on the event's timeline and in the prepared notifications lis
 
 ```
 POST /api/plugins/notices/maintenance/{id}/generate-notifications/
-POST /api/plugins/notices/outage/{id}/generate-notifications/
+POST /api/plugins/notices/outages/{id}/generate-notifications/
 ```
 
 The body is optional. `templates` is a list of notification kind IDs; an empty or absent list means every applicable kind. Duplicates are ignored, and an ID that is not a kind for this event is rejected with `400`. `dry_run` (default `false`) returns the plan without writing anything.

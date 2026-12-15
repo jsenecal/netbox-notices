@@ -277,11 +277,11 @@ DELETE /api/plugins/notices/maintenance/{id}/
 **Outage Events:**
 
 ```text
-GET    /api/plugins/notices/outage/
-POST   /api/plugins/notices/outage/
-GET    /api/plugins/notices/outage/{id}/
-PATCH  /api/plugins/notices/outage/{id}/
-DELETE /api/plugins/notices/outage/{id}/
+GET    /api/plugins/notices/outages/
+POST   /api/plugins/notices/outages/
+GET    /api/plugins/notices/outages/{id}/
+PATCH  /api/plugins/notices/outages/{id}/
+DELETE /api/plugins/notices/outages/{id}/
 ```
 
 **Impact Tracking:**
@@ -333,7 +333,7 @@ GET    /api/plugins/notices/sent-notifications/{id}/
 ### Example: Creating an Outage
 
 ```json
-POST /api/plugins/notices/outage/
+POST /api/plugins/notices/outages/
 {
     "name": "OUT-2024-001",
     "summary": "Fiber cut on Main Street",

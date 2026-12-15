@@ -8,6 +8,10 @@ Releases prior to v1.1.x use the legacy `## VERSION (DATE)` heading style.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the Outage REST API endpoint moved from `/api/plugins/notices/outage/` to `/api/plugins/notices/outages/`, matching the UI path (`/plugins/notices/outages/`) and NetBox's plural endpoint naming. The old path returns 404; update API clients. URL names (`plugins-api:notices-api:outage-list`, `-detail`) are unchanged.
+
 ### Fixed
 
 - AWS SES integration, inbound function: parsed emails now reach NetBox 4.x. It looked up content types at `/api/extras/content-types/`, which NetBox 4.0 moved to `/api/core/object-types/`, so every email failed after its maintenance was created and before any impact or notification was stored.

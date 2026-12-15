@@ -243,3 +243,9 @@ def test_impact_has_no_feature_tabs(name):
     """
     with pytest.raises(NoReverseMatch):
         reverse(f"plugins:notices:{name}", args=[1])
+
+
+def test_outage_api_path_is_plural_like_the_ui():
+    """The REST endpoint uses the same plural segment as the UI list (`/plugins/notices/outages/`)."""
+    assert reverse("plugins-api:notices-api:outage-list") == "/api/plugins/notices/outages/"
+    assert reverse("plugins-api:notices-api:outage-detail", args=[1]) == "/api/plugins/notices/outages/1/"
