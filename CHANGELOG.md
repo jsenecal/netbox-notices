@@ -10,7 +10,11 @@ Releases prior to v1.1.x use the legacy `## VERSION (DATE)` heading style.
 
 ### Changed
 
-- **Breaking:** the Outage REST API endpoint moved from `/api/plugins/notices/outage/` to `/api/plugins/notices/outages/`, matching the UI path (`/plugins/notices/outages/`) and NetBox's plural endpoint naming. The old path returns 404; update API clients. URL names (`plugins-api:notices-api:outage-list`, `-detail`) are unchanged.
+- The Outage REST API endpoint is now `/api/plugins/notices/outages/`, matching the UI path (`/plugins/notices/outages/`) and NetBox's plural endpoint naming. URL names (`plugins-api:notices-api:outage-list`, `-detail`) are unchanged, and the `url` field in API responses now points at the new path.
+
+### Deprecated
+
+- `/api/plugins/notices/outage/` (singular) still works as an alias of `/api/plugins/notices/outages/` and will be removed in 2.0. Update API clients to the plural path.
 
 ### Fixed
 

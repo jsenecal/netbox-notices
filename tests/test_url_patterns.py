@@ -13,8 +13,9 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.test import Client
-from django.urls import NoReverseMatch, reverse
+from django.urls import NoReverseMatch, resolve, reverse
 
+from notices.api.views import OutageViewSet
 from notices.choices import PreparedNotificationStatusChoices
 from notices.models import NotificationTemplate, PreparedNotification, SentNotification
 
@@ -249,3 +250,10 @@ def test_outage_api_path_is_plural_like_the_ui():
     """The REST endpoint uses the same plural segment as the UI list (`/plugins/notices/outages/`)."""
     assert reverse("plugins-api:notices-api:outage-list") == "/api/plugins/notices/outages/"
     assert reverse("plugins-api:notices-api:outage-detail", args=[1]) == "/api/plugins/notices/outages/1/"
+
+
+def test_singular_outage_api_path_still_resolves_to_the_same_viewset():
+    """`outage/` is a deprecated alias until 2.0, so existing API clients keep working."""
+    for path in ("/api/plugins/notices/outage/", "/api/plugins/notices/outage/1/"):
+        assert resolve(path).func.cls is OutageViewSet
+    assert reverse("plugins-api:notices-api:outage-deprecated-list") == "/api/plugins/notices/outage/"
