@@ -287,7 +287,7 @@ moved into the job:
 
 | Route | Permission | Answer |
 |---|---|---|
-| `POST .../inbound-notices/fastsmtp/` | `notices.add_inboundnotice` | 202 with the record (new), 200 with the record (duplicate), 400 (not JSON, not a FastSMTP payload, unknown `provider`), 413 (too large, D8), 503 (parser not installed, D7) |
+| `POST .../inbound-notices/fastsmtp/` | `notices.add_inboundnotice` | 202 with the record (new), 200 with the record (duplicate), 400 (not JSON, not a FastSMTP payload, a `provider` that is not an integer; an unknown provider id falls back to sender matching, D3.3), 413 (too large, D8), 503 (parser not installed, D7) |
 | `POST .../inbound-notices/rfc822/` | `notices.add_inboundnotice` | the same, but 400 only for an empty body; 415 for another content type |
 | `GET .../inbound-notices/`, `GET .../{id}/` | `notices.view_inboundnotice` | the usual list and detail; filters on `status`, `message_id`, `dedup_key`, `provider_id`, `source`, `received_at` ranges, `id` |
 | `POST .../{id}/reprocess/` | `notices.change_inboundnotice` | 202, or 409 (D4.4) |
