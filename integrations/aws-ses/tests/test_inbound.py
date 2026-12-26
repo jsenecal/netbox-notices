@@ -22,8 +22,8 @@ OBJECT_TYPES = {("notices", "maintenance"): 71, ("circuits", "circuit"): 12}
 MAINTENANCE_STATUSES = {"TENTATIVE", "CONFIRMED", "CANCELLED", "IN-PROCESS", "COMPLETED", "RE-SCHEDULED", "UNKNOWN"}
 IMPACTS = {"NO-IMPACT", "REDUCED-REDUNDANCY", "DEGRADED", "OUTAGE"}
 REQUIRED_TEXT = {
-    "plugins/notices/maintenance/": {"name": 100, "summary": 200},
-    "plugins/notices/eventnotification/": {"subject": 100, "email_body": None},
+    "plugins/notices/maintenances/": {"name": 100, "summary": 200},
+    "plugins/notices/event-notifications/": {"subject": 100, "email_body": None},
 }
 
 
@@ -118,9 +118,9 @@ class FakeNetBox:
                 for c in self.circuits
                 if c["cid"].lower() == p["cid__ie"].lower() and c["provider"] == p["provider_id"]
             ]
-        if path == "plugins/notices/maintenance/":
+        if path == "plugins/notices/maintenances/":
             return [m for m in self.maintenances if m["name"] == p["name"] and m["provider"] == p["provider_id"]]
-        if path == "plugins/notices/impact/":
+        if path == "plugins/notices/impacts/":
             assert p["event_content_type"] == "notices.maintenance"
             assert p["target_content_type"] == "circuits.circuit"
             return [
@@ -128,7 +128,7 @@ class FakeNetBox:
                 for i in self.impacts
                 if i["event_object_id"] == p["event_object_id"] and i["target_object_id"] == p["target_object_id"]
             ]
-        if path == "plugins/notices/eventnotification/":
+        if path == "plugins/notices/event-notifications/":
             assert p["event_content_type"] == "notices.maintenance"
             return [
                 n
@@ -153,15 +153,15 @@ class FakeNetBox:
     def _create(self, path, body):
         self._validate(path, body)
         obj = {"id": next(self._ids), **body}
-        if path == "plugins/notices/maintenance/":
+        if path == "plugins/notices/maintenances/":
             self.maintenances.append(obj)
-        elif path == "plugins/notices/impact/":
+        elif path == "plugins/notices/impacts/":
             assert body["event_content_type"] == 71 and body["target_content_type"] == 12
             maintenance = next(m for m in self.maintenances if m["id"] == body["event_object_id"])
             if maintenance["status"] in ("COMPLETED", "CANCELLED"):
                 raise requests.HTTPError("400: You cannot alter an impact once the event has completed.")
             self.impacts.append(obj)
-        elif path == "plugins/notices/eventnotification/":
+        elif path == "plugins/notices/event-notifications/":
             self.notifications.append(obj)
         else:
             raise AssertionError(f"unexpected POST {path}")
@@ -170,7 +170,7 @@ class FakeNetBox:
     def _update(self, path, body):
         kind, pk = path.removeprefix("plugins/notices/").strip("/").split("/")
         self._validate(f"plugins/notices/{kind}/", body, partial=True)
-        table = {"maintenance": self.maintenances, "impact": self.impacts}[kind]
+        table = {"maintenances": self.maintenances, "impacts": self.impacts}[kind]
         obj = next(o for o in table if o["id"] == int(pk))
         obj.update(body)
         return obj
@@ -244,7 +244,7 @@ def test_cancellation_updates_status_without_touching_impacts(netbox):
 
     assert result["status"] == "ok"
     assert netbox.maintenances[0]["status"] == "CANCELLED"
-    impact_writes = [c for c in netbox.calls if c[0] != "GET" and c[1].startswith("plugins/notices/impact/")]
+    impact_writes = [c for c in netbox.calls if c[0] != "GET" and c[1].startswith("plugins/notices/impacts/")]
     assert len(impact_writes) == 1  # the create from the first notice, nothing after the cancellation
     assert len(netbox.notifications) == 2
 

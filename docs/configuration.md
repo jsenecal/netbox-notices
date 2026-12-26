@@ -82,7 +82,7 @@ This is the most important setting. It controls which NetBox object types can be
 ### Behaviour
 
 - Forms (`ImpactForm`) only offer object types from this list.
-- The REST API rejects `POST /api/plugins/notices/impact/` requests where `target_content_type` is not in the list. Validation happens in `Impact.clean()`.
+- The REST API rejects `POST /api/plugins/notices/impacts/` requests where `target_content_type` is not in the list. Validation happens in `Impact.clean()`.
 - Object detail pages render the "Maintenance and Outage History" widget only when their type is in the list (the widget is registered dynamically per allowed type at app startup, see `notices/template_content.py`).
 - The list is case-insensitive at validation time, but the canonical form is `app_label.ModelName` with the model name in lowercase as Django stores content types.
 

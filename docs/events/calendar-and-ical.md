@@ -7,7 +7,7 @@ The plugin ships two complementary calendar features:
 
 ## Interactive calendar
 
-Reach it from the menu under **Notices -> Events -> Calendar**, or directly at `/plugins/notices/maintenance/calendar/`.
+Reach it from the menu under **Notices -> Events -> Calendar**, or directly at `/plugins/notices/maintenances/calendar/`.
 
 The view uses FullCalendar with month and week modes. Events are colour-coded by status (`MaintenanceTypeChoices`). Clicking an event opens a quick summary modal with status, provider, timing, and a deep link to the full detail view. The page also shows a "Subscribe" link with a URL template using `ical_token_placeholder` from the plugin settings, so users know where to paste their token.
 

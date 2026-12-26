@@ -1,9 +1,9 @@
 """URL routing contract for the plugin.
 
 Every name below is public -- templates, `notices/navigation.py`, `linkify` columns and NetBox's
-`ObjectAction` buttons resolve URLs by name, and operators bookmark the paths. The table was
-captured from the routing that shipped before `urls.py` moved to `register_model_view` /
-`get_model_urls`, so it doubles as proof that migration changed no URL.
+`ObjectAction` buttons resolve URLs by name, and operators bookmark the paths. Every model's path
+is its plural, hyphenated name, in the UI and in the REST API alike; the paths that predate that
+rule are pinned further down as redirects (UI) and aliases (API).
 
 Behaviour assertions, not source-text checks: `urls.py` can be rewritten in any style as long as
 `reverse()` keeps returning these paths.
@@ -12,8 +12,8 @@ Behaviour assertions, not source-text checks: `urls.py` can be rewritten in any 
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
-from django.test import Client
-from django.urls import NoReverseMatch, reverse
+from django.test import Client, RequestFactory
+from django.urls import NoReverseMatch, resolve, reverse
 
 from notices.choices import PreparedNotificationStatusChoices
 from notices.models import NotificationTemplate, PreparedNotification, SentNotification
@@ -22,23 +22,23 @@ from notices.models import NotificationTemplate, PreparedNotification, SentNotif
 EXPECTED_URLS = [
     ("dashboard", 0, "/plugins/notices/"),
     ("ical_maintenances", 0, "/plugins/notices/ical/maintenances.ics"),
-    # Maintenance -- note the list path is singular, unlike every other model
-    ("maintenance_list", 0, "/plugins/notices/maintenance/"),
-    ("maintenance_add", 0, "/plugins/notices/maintenance/add/"),
-    ("maintenance", 1, "/plugins/notices/maintenance/1/"),
-    ("maintenance_edit", 1, "/plugins/notices/maintenance/1/edit/"),
-    ("maintenance_delete", 1, "/plugins/notices/maintenance/1/delete/"),
-    ("maintenance_changelog", 1, "/plugins/notices/maintenance/1/changelog/"),
-    ("maintenance_calendar", 0, "/plugins/notices/maintenance/calendar/"),
-    ("maintenance_bulk_edit", 0, "/plugins/notices/maintenance/edit/"),
-    ("maintenance_bulk_delete", 0, "/plugins/notices/maintenance/delete/"),
-    ("maintenance_bulk_import", 0, "/plugins/notices/maintenance/import/"),
+    # Maintenance
+    ("maintenance_list", 0, "/plugins/notices/maintenances/"),
+    ("maintenance_add", 0, "/plugins/notices/maintenances/add/"),
+    ("maintenance", 1, "/plugins/notices/maintenances/1/"),
+    ("maintenance_edit", 1, "/plugins/notices/maintenances/1/edit/"),
+    ("maintenance_delete", 1, "/plugins/notices/maintenances/1/delete/"),
+    ("maintenance_changelog", 1, "/plugins/notices/maintenances/1/changelog/"),
+    ("maintenance_calendar", 0, "/plugins/notices/maintenances/calendar/"),
+    ("maintenance_bulk_edit", 0, "/plugins/notices/maintenances/edit/"),
+    ("maintenance_bulk_delete", 0, "/plugins/notices/maintenances/delete/"),
+    ("maintenance_bulk_import", 0, "/plugins/notices/maintenances/import/"),
     # Maintenance quick actions -- names use underscores, paths use hyphens
-    ("maintenance_acknowledge", 1, "/plugins/notices/maintenance/1/acknowledge/"),
-    ("maintenance_cancel", 1, "/plugins/notices/maintenance/1/cancel/"),
-    ("maintenance_reschedule", 1, "/plugins/notices/maintenance/1/reschedule/"),
-    ("maintenance_mark_in_progress", 1, "/plugins/notices/maintenance/1/mark-in-progress/"),
-    ("maintenance_mark_completed", 1, "/plugins/notices/maintenance/1/mark-completed/"),
+    ("maintenance_acknowledge", 1, "/plugins/notices/maintenances/1/acknowledge/"),
+    ("maintenance_cancel", 1, "/plugins/notices/maintenances/1/cancel/"),
+    ("maintenance_reschedule", 1, "/plugins/notices/maintenances/1/reschedule/"),
+    ("maintenance_mark_in_progress", 1, "/plugins/notices/maintenances/1/mark-in-progress/"),
+    ("maintenance_mark_completed", 1, "/plugins/notices/maintenances/1/mark-completed/"),
     # Outage
     ("outage_list", 0, "/plugins/notices/outages/"),
     ("outage_add", 0, "/plugins/notices/outages/add/"),
@@ -50,14 +50,14 @@ EXPECTED_URLS = [
     ("outage_bulk_delete", 0, "/plugins/notices/outages/delete/"),
     ("outage_bulk_import", 0, "/plugins/notices/outages/import/"),
     # Impact -- child of an event, no list or detail view
-    ("impact_add", 0, "/plugins/notices/impact/add/"),
-    ("impact_edit", 1, "/plugins/notices/impact/1/edit/"),
-    ("impact_delete", 1, "/plugins/notices/impact/1/delete/"),
-    # EventNotification -- list is plural, per-object paths are singular
-    ("eventnotification_list", 0, "/plugins/notices/notifications/"),
-    ("eventnotification_add", 0, "/plugins/notices/notification/add/"),
-    ("eventnotification", 1, "/plugins/notices/notification/1/"),
-    ("eventnotification_delete", 1, "/plugins/notices/notification/1/delete/"),
+    ("impact_add", 0, "/plugins/notices/impacts/add/"),
+    ("impact_edit", 1, "/plugins/notices/impacts/1/edit/"),
+    ("impact_delete", 1, "/plugins/notices/impacts/1/delete/"),
+    # EventNotification
+    ("eventnotification_list", 0, "/plugins/notices/event-notifications/"),
+    ("eventnotification_add", 0, "/plugins/notices/event-notifications/add/"),
+    ("eventnotification", 1, "/plugins/notices/event-notifications/1/"),
+    ("eventnotification_delete", 1, "/plugins/notices/event-notifications/1/delete/"),
     # NotificationTemplate
     ("notificationtemplate_list", 0, "/plugins/notices/notification-templates/"),
     ("notificationtemplate_add", 0, "/plugins/notices/notification-templates/add/"),
@@ -68,9 +68,9 @@ EXPECTED_URLS = [
     ("notificationtemplate_bulk_edit", 0, "/plugins/notices/notification-templates/edit/"),
     ("notificationtemplate_bulk_delete", 0, "/plugins/notices/notification-templates/delete/"),
     # TemplateScope -- child of a template
-    ("templatescope_add", 0, "/plugins/notices/template-scope/add/"),
-    ("templatescope_edit", 1, "/plugins/notices/template-scope/1/edit/"),
-    ("templatescope_delete", 1, "/plugins/notices/template-scope/1/delete/"),
+    ("templatescope_add", 0, "/plugins/notices/template-scopes/add/"),
+    ("templatescope_edit", 1, "/plugins/notices/template-scopes/1/edit/"),
+    ("templatescope_delete", 1, "/plugins/notices/template-scopes/1/delete/"),
     # PreparedNotification
     ("preparednotification_list", 0, "/plugins/notices/prepared-notifications/"),
     ("preparednotification_add", 0, "/plugins/notices/prepared-notifications/add/"),
@@ -88,10 +88,10 @@ EXPECTED_URLS = [
 # Registered automatically by PluginConfig.ready() -> register_models() for every model with the
 # matching feature mixin. Asserted so that losing a model's detail mount point is caught here.
 FEATURE_VIEW_URLS = [
-    ("maintenance_journal", 1, "/plugins/notices/maintenance/1/journal/"),
+    ("maintenance_journal", 1, "/plugins/notices/maintenances/1/journal/"),
     ("outage_journal", 1, "/plugins/notices/outages/1/journal/"),
-    ("eventnotification_journal", 1, "/plugins/notices/notification/1/journal/"),
-    ("eventnotification_changelog", 1, "/plugins/notices/notification/1/changelog/"),
+    ("eventnotification_journal", 1, "/plugins/notices/event-notifications/1/journal/"),
+    ("eventnotification_changelog", 1, "/plugins/notices/event-notifications/1/changelog/"),
     ("notificationtemplate_journal", 1, "/plugins/notices/notification-templates/1/journal/"),
     ("preparednotification_journal", 1, "/plugins/notices/prepared-notifications/1/journal/"),
     ("sentnotification_journal", 1, "/plugins/notices/sent-notifications/1/journal/"),
@@ -143,7 +143,7 @@ def sent_and_draft_notifications(maintenance):
 
 @pytest.mark.parametrize("name,nargs,expected", EXPECTED_URLS, ids=_ids(EXPECTED_URLS))
 def test_url_resolves_to_expected_path(name, nargs, expected):
-    """Each public URL name reverses to the path it has always had."""
+    """Each public URL name reverses to its pinned path."""
     assert reverse(f"plugins:notices:{name}", args=[1] * nargs) == expected
 
 
@@ -243,3 +243,62 @@ def test_impact_has_no_feature_tabs(name):
     """
     with pytest.raises(NoReverseMatch):
         reverse(f"plugins:notices:{name}", args=[1])
+
+
+# (basename, plural path segment, deprecated pre-1.5 segment or None)
+API_ENDPOINTS = [
+    ("maintenance", "maintenances", "maintenance"),
+    ("outage", "outages", "outage"),
+    ("impact", "impacts", "impact"),
+    ("eventnotification", "event-notifications", "eventnotification"),
+    ("notificationtemplate", "notification-templates", None),
+    ("preparednotification", "prepared-notifications", None),
+    ("sentnotification", "sent-notifications", None),
+]
+
+
+@pytest.mark.parametrize("basename,segment,_old", API_ENDPOINTS, ids=_ids(API_ENDPOINTS))
+def test_api_path_is_plural_and_hyphenated(basename, segment, _old):
+    """Every REST endpoint is the plural, hyphenated model name, as in NetBox core."""
+    assert reverse(f"plugins-api:notices-api:{basename}-list") == f"/api/plugins/notices/{segment}/"
+    assert reverse(f"plugins-api:notices-api:{basename}-detail", args=[1]) == f"/api/plugins/notices/{segment}/1/"
+
+
+DEPRECATED_API_ENDPOINTS = [case for case in API_ENDPOINTS if case[2]]
+
+
+@pytest.mark.parametrize("basename,segment,old", DEPRECATED_API_ENDPOINTS, ids=_ids(DEPRECATED_API_ENDPOINTS))
+def test_deprecated_api_path_serves_the_same_viewset(basename, segment, old):
+    """The pre-1.5 paths are aliases until 2.0, so existing API clients keep working."""
+    for suffix in ("", "1/"):
+        assert (
+            resolve(f"/api/plugins/notices/{old}/{suffix}").func.cls
+            is resolve(f"/api/plugins/notices/{segment}/{suffix}").func.cls
+        )
+    assert reverse(f"plugins-api:notices-api:{old}-deprecated-list") == f"/api/plugins/notices/{old}/"
+
+
+# (pre-1.5 path, path it redirects to)
+MOVED_UI_PATHS = [
+    ("/plugins/notices/maintenance/", "/plugins/notices/maintenances/"),
+    ("/plugins/notices/maintenance/1/edit/", "/plugins/notices/maintenances/1/edit/"),
+    ("/plugins/notices/maintenance/calendar/", "/plugins/notices/maintenances/calendar/"),
+    ("/plugins/notices/impact/add/", "/plugins/notices/impacts/add/"),
+    ("/plugins/notices/notifications/", "/plugins/notices/event-notifications/"),
+    ("/plugins/notices/notification/1/", "/plugins/notices/event-notifications/1/"),
+    ("/plugins/notices/notification/add/", "/plugins/notices/event-notifications/add/"),
+    ("/plugins/notices/template-scope/1/edit/", "/plugins/notices/template-scopes/1/edit/"),
+]
+
+
+@pytest.mark.parametrize("old,new", MOVED_UI_PATHS, ids=_ids(MOVED_UI_PATHS))
+def test_pre_1_5_ui_path_redirects_to_its_plural_replacement(old, new):
+    """Bookmarks to the old paths keep working until 2.0, query string included.
+
+    Calls the view directly: on NetBox 4.5 every request through the middleware stack reads the
+    config from the database, which a test without the `django_db` mark may not touch.
+    """
+    match = resolve(old)
+    response = match.func(RequestFactory().get(f"{old}?status=CONFIRMED&return_url=/x/"), **match.kwargs)
+    assert response.status_code == 302
+    assert response["Location"] == f"{new}?status=CONFIRMED&return_url=/x/"

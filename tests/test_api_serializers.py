@@ -52,7 +52,7 @@ class TestImpactSerializerGetEvent:
             impact="OUTAGE",
         )
 
-        response = api_client.get(f"/api/plugins/notices/impact/{impact.pk}/")
+        response = api_client.get(f"/api/plugins/notices/impacts/{impact.pk}/")
         assert response.status_code == 200
         # get_event should return nested maintenance
         assert response.data["event"]["id"] == maint.pk
@@ -70,7 +70,7 @@ class TestImpactSerializerGetEvent:
             impact="DEGRADED",
         )
 
-        response = api_client.get(f"/api/plugins/notices/impact/{impact.pk}/")
+        response = api_client.get(f"/api/plugins/notices/impacts/{impact.pk}/")
         assert response.status_code == 200
         assert response.data["event"]["id"] == outage.pk
         assert response.data["event"]["name"] == "O1"
@@ -95,7 +95,7 @@ class TestImpactSerializerGetTarget:
             impact="OUTAGE",
         )
 
-        response = api_client.get(f"/api/plugins/notices/impact/{impact.pk}/")
+        response = api_client.get(f"/api/plugins/notices/impacts/{impact.pk}/")
         assert response.status_code == 200
         # CircuitSerializer used for circuits — has 'cid' field
         assert "cid" in response.data["target"]
@@ -116,7 +116,7 @@ class TestImpactSerializerGetTarget:
             impact="DEGRADED",
         )
 
-        response = api_client.get(f"/api/plugins/notices/impact/{impact.pk}/")
+        response = api_client.get(f"/api/plugins/notices/impacts/{impact.pk}/")
         assert response.status_code == 200
         # Non-circuit fallback returns basic dict with id, name, type
         target = response.data["target"]
@@ -240,7 +240,7 @@ class TestEventNotificationSerializerGetEvent:
             email_received=now,
         )
 
-        response = api_client.get(f"/api/plugins/notices/eventnotification/{notif.pk}/")
+        response = api_client.get(f"/api/plugins/notices/event-notifications/{notif.pk}/")
         assert response.status_code == 200
         assert response.data["event"]["id"] == maint.pk
 
@@ -257,7 +257,7 @@ class TestEventNotificationSerializerGetEvent:
             email_received=timezone.now(),
         )
 
-        response = api_client.get(f"/api/plugins/notices/eventnotification/{notif.pk}/")
+        response = api_client.get(f"/api/plugins/notices/event-notifications/{notif.pk}/")
         assert response.status_code == 200
         assert response.data["event"]["id"] == outage.pk
 

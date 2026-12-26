@@ -66,7 +66,7 @@ The dashboard has neither. It runs a fixed set of queries with no query-paramete
 
 For anything beyond the summary, use the list views, which carry the full filtersets including the site, region, site group and location filters described in [Impact Tracking](impact.md):
 
-- `/plugins/notices/maintenance/`
+- `/plugins/notices/maintenances/`
 - `/plugins/notices/outages/`
 
 For a calendar rather than a list, see [Calendar and iCal Feed](calendar-and-ical.md). For the same figures on the NetBox home page, add the **Upcoming Maintenance Events** widget described in [Template Extensions](../developer/template-extensions.md).
