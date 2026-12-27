@@ -191,15 +191,15 @@ def _upsert_maintenance(maintenance, provider_id):
     if maintenance["status"] != NO_CHANGE:
         fields["status"] = maintenance["status"]
 
-    existing = _results("plugins/notices/maintenance/", name=name, provider_id=provider_id)
+    existing = _results("plugins/notices/maintenances/", name=name, provider_id=provider_id)
     if existing:
         logger.info("Updating existing maintenance: %s (id=%d)", name, existing[0]["id"])
-        return _api("PATCH", f"plugins/notices/maintenance/{existing[0]['id']}/", json=fields)
+        return _api("PATCH", f"plugins/notices/maintenances/{existing[0]['id']}/", json=fields)
 
     logger.info("Creating new maintenance: %s", name)
     return _api(
         "POST",
-        "plugins/notices/maintenance/",
+        "plugins/notices/maintenances/",
         json={
             "name": name,
             "summary": ((maintenance.get("summary") or "").strip() or name)[:MAX_SUMMARY],
@@ -227,7 +227,7 @@ def _upsert_impacts(maintenance, nb_maintenance, provider_id):
         circuit_pk = circuits[0]["id"]
 
         impacts = _results(
-            "plugins/notices/impact/",
+            "plugins/notices/impacts/",
             event_content_type=MAINTENANCE_TYPE,
             event_object_id=nb_maintenance["id"],
             target_content_type=CIRCUIT_TYPE,
@@ -238,7 +238,7 @@ def _upsert_impacts(maintenance, nb_maintenance, provider_id):
             logger.info("Creating impact for circuit %s: %s", cid, circuit["impact"])
             _api(
                 "POST",
-                "plugins/notices/impact/",
+                "plugins/notices/impacts/",
                 json={
                     "event_content_type": _object_type_id(MAINTENANCE_TYPE),
                     "event_object_id": nb_maintenance["id"],
@@ -249,7 +249,7 @@ def _upsert_impacts(maintenance, nb_maintenance, provider_id):
             )
         elif impacts[0].get("impact") != circuit["impact"]:
             logger.info("Updating impact for circuit %s to %s", cid, circuit["impact"])
-            _api("PATCH", f"plugins/notices/impact/{impacts[0]['id']}/", json={"impact": circuit["impact"]})
+            _api("PATCH", f"plugins/notices/impacts/{impacts[0]['id']}/", json={"impact": circuit["impact"]})
         else:
             logger.info("Impact unchanged for circuit %s: %s", cid, circuit["impact"])
 
@@ -271,7 +271,7 @@ def _store_notification(mail, nb_maintenance, received):
     received_at = received.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     if _results(
-        "plugins/notices/eventnotification/",
+        "plugins/notices/event-notifications/",
         event_content_type=MAINTENANCE_TYPE,
         event_object_id=nb_maintenance["id"],
         subject=subject,
@@ -282,7 +282,7 @@ def _store_notification(mail, nb_maintenance, received):
 
     _api(
         "POST",
-        "plugins/notices/eventnotification/",
+        "plugins/notices/event-notifications/",
         json={
             "event_content_type": _object_type_id(MAINTENANCE_TYPE),
             "event_object_id": nb_maintenance["id"],

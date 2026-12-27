@@ -43,6 +43,12 @@ if not is_ci:
         }
     }
 
+    # A dev environment that shares one PostgreSQL server across plugins
+    # names a per-plugin test database here, so this suite's apps (NetBox's
+    # dummy plugins included) never land in another plugin's test database.
+    if test_db_name := os.environ.get("NETBOX_TEST_DB_NAME"):
+        configuration_testing.DATABASES["default"]["TEST"] = {"NAME": test_db_name}
+
     # Configure Redis for testing (use container hostname instead of localhost)
     configuration_testing.REDIS = {
         "tasks": {

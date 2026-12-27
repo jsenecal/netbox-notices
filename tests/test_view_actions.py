@@ -78,12 +78,12 @@ class TestMaintenanceAcknowledgeView:
         response = admin_client.post(url)
 
         assert response.status_code == 302
-        assert f"/maintenance/{maintenance.pk}/" in response.url
+        assert f"/maintenances/{maintenance.pk}/" in response.url
 
     def test_acknowledge_with_return_url(self, admin_client, maintenance):
         """Should redirect to return_url if provided."""
         url = reverse("plugins:notices:maintenance_acknowledge", args=[maintenance.pk])
-        return_url = "/plugins/notices/maintenance/"
+        return_url = "/plugins/notices/maintenances/"
         response = admin_client.post(url, {"return_url": return_url})
 
         assert response.status_code == 302

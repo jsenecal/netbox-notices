@@ -215,7 +215,7 @@ class TestAPIPermissions:
         client = APIClient()
         client.force_authenticate(user=user_no_perms)
 
-        url = "/api/plugins/notices/maintenance/"
+        url = "/api/plugins/notices/maintenances/"
         response = client.get(url)
 
         # Should be forbidden
@@ -228,7 +228,7 @@ class TestAPIPermissions:
         client = APIClient()
         client.force_authenticate(user=user_no_perms)
 
-        url = f"/api/plugins/notices/maintenance/{maintenance.pk}/"
+        url = f"/api/plugins/notices/maintenances/{maintenance.pk}/"
         response = client.get(url)
 
         # Should be forbidden
@@ -241,7 +241,7 @@ class TestAPIPermissions:
         client = APIClient()
         client.force_authenticate(user=user_no_perms)
 
-        url = "/api/plugins/notices/maintenance/"
+        url = "/api/plugins/notices/maintenances/"
         data = {
             "name": "MAINT-002",
             "summary": "Test",
@@ -262,7 +262,7 @@ class TestAPIPermissions:
         client = APIClient()
         client.force_authenticate(user=user_no_perms)
 
-        url = f"/api/plugins/notices/maintenance/{maintenance.pk}/"
+        url = f"/api/plugins/notices/maintenances/{maintenance.pk}/"
         data = {
             "name": "MAINT-001-UPDATED",
             "summary": "Updated",
@@ -283,7 +283,7 @@ class TestAPIPermissions:
         client = APIClient()
         client.force_authenticate(user=user_no_perms)
 
-        url = f"/api/plugins/notices/maintenance/{maintenance.pk}/"
+        url = f"/api/plugins/notices/maintenances/{maintenance.pk}/"
         response = client.delete(url)
 
         # Should be forbidden
